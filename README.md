@@ -1,55 +1,115 @@
-# Damas 8x8 – Lobby PvP con ranking
+<div align="center">
 
-Juego de damas con experiencia multijugador estilo lobby, salas PvP/observadores, chats separados y controles de partida.
+# ♟️ Damas 8×8
 
-## Variables de entorno
-Configura un archivo `.env` (o variables del sistema) con:
+**Damas multijugador en tiempo real, con IA de 4 niveles, ranking Elo y tutorial interactivo.**
+Un servicio Node.js + PostgreSQL que se despliega con un solo comando.
 
-```
-PUBLIC_BASE_URL=http://127.0.0.1:<puerto>
-POSTGRES_PASSWORD=<contraseña_segura>
-SESSION_SECRET=<secreto_de_sesión>
-TRUST_PROXY=true
-APP_PORT=<puerto_expuesto>
-ADMIN_PASSWORD=<clave_admin>
-```
+[![Node](https://img.shields.io/badge/Node.js-22-5fa04e?logo=node.js&logoColor=white)](https://nodejs.org)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Socket.io](https://img.shields.io/badge/Socket.io-4-010101?logo=socket.io)](https://socket.io)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)](docker-compose.yml)
+[![Licencia](https://img.shields.io/badge/licencia-GPL-blue)](LICENSE)
 
-## Puesta en marcha
+![Presentación](docs/img/landing.png)
+
+</div>
+
+---
+
+## ✨ Qué incluye
+
+| | Capacidad | Detalle |
+|---|---|---|
+| 🌐 | **Lobby en tiempo real** | Salas con estado, usuarios conectados y observadores (Socket.io) |
+| ⚔️ | **PvP y observación** | Crea una sala, comparte el código; otros pueden mirar en vivo |
+| 🧠 | **IA de 4 niveles** | Negamax + poda α-β, transposición Zobrist, quietud, profundización iterativa (hasta profundidad 11) |
+| 📜 | **Reglas completas** | Dama voladora, capturas encadenadas, ley de cantidad/calidad, coronación, **soplar ficha**, tablas |
+| 🏆 | **Ranking Elo** | Victorias, derrotas, tablas y clasificación global |
+| 💬 | **Chats** | Global (lobby) y privado de partida |
+| 🔁 | **Reconexión** | Reanuda tu partida activa tras recargar |
+| 🛡️ | **Seguridad y admin** | bcrypt, recuperación por código, rate-limit, Helmet, consola `/admin` |
+| 🎓 | **Tutorial interactivo** | 6 lecciones y partida libre vs IA, sin registrarse (en la landing) |
+| 🎨 | **Pulido** | 3 temas, animaciones, sonidos, pista, historial, rutas de captura previsualizadas, diseño móvil |
+
+## 🚀 Puesta en marcha (4 pasos)
 
 ```bash
-docker compose up --build
+git clone https://github.com/ahenrchsson/Damas8x8.git && cd Damas8x8
+cp .env.example .env            # edita las claves
+docker compose up --build -d    # crea BD y tablas automáticamente
 ```
 
-- App disponible en `http://localhost:${APP_PORT}`.
-- Se crea la base de datos y tablas de usuarios, partidas y rating automáticamente.
+| URL | Qué es |
+|---|---|
+| `http://localhost:3000/` | Landing: presentación, **demo y tutorial interactivos** |
+| `http://localhost:3000/play` | Lobby multijugador y partidas |
+| `http://localhost:3000/admin` | Consola de administración |
 
-## Flujo y UI
-- **Lobby en tiempo real**: listado de salas con estado (esperando / en juego / finalizada), contador de observadores y acciones Unirse / Observar.
-- **Chats**: chat global (lobby/observadores) y chat interno de partida solo para jugadores activos.
-- **Controles de partida**: solicitud de tablas, rendición, estado de turno/obligatorias y aviso de “soplar ficha”.
-- **Re-conexión**: si la sesión tiene partida activa, el frontend ofrece reanudarla tras un refresh.
-- **Ranking**: disponible en un drawer mediante el botón “Ranking Global”.
+¿Prefieres desarrollo local sin Docker? → [docs/INSTALACION.md](docs/INSTALACION.md)
 
-## Endpoints REST
-- `POST /api/auth/register` — registro (username/password).
-- `POST /api/auth/login` — login.
-- `POST /api/auth/logout` — logout.
-- `GET /api/me` — sesión actual y Elo.
-- `GET /api/leaderboard` — top 50 Elo.
+## 📚 Documentación
 
-## Eventos Socket.io
-- Lobby/estado: `listRooms`, `lobbyRooms` (emitido por server), `observeRoom`, `newRoom { mode, name }`, `joinRoom { code }`.
-- Sesión y reconexión: `setUser`, `resumePrompt`, `rejoinRoom { code }`, `declineResume { code }`.
-- Juego: `state`, `move { code, move }`, `gameOver`, `blowOffered`, `blowPiece`, `requestDraw`, `respondDraw { accept }`, `resign`.
-- Chats: `globalMessage { text }`, `globalChat`, `globalChatHistory`, `chatMessage { code, text }` (solo jugadores).
-  - El payload `move` incluye la ruta completa (`path`) y la lista ordenada de capturas (`captures`) generadas por el motor; el servidor valida que la secuencia enviada exista dentro de las jugadas legales calculadas para el turno.
+| Guía | Contenido |
+|---|---|
+| [📦 Instalación y despliegue](docs/INSTALACION.md) | Docker, desarrollo local, proxy inverso HTTPS, variables, solución de problemas |
+| [🎮 Guía de juego](docs/GUIA_DE_JUEGO.md) | Reglas, soplar ficha, controles, niveles de IA, consejos |
+| [🏗️ Arquitectura](docs/ARQUITECTURA.md) | Componentes, flujo de una jugada, modelo de datos, decisiones de diseño |
+| [🛠️ Implementación paso a paso](docs/IMPLEMENTACION.md) | Cómo está construido y cómo extenderlo (nueva regla, nuevo tema, nueva IA…) |
+| [🔌 API y eventos](docs/API.md) | Endpoints REST y eventos Socket.io |
 
-## Reglas implementadas
-- **Soplar ficha**: si un jugador omite una captura obligatoria, el rival recibe la opción inmediata de eliminar esa ficha.
-- **Tablas**: solicitud con respuesta de rival; si acepta, la partida finaliza en empate y ambos vuelven al lobby.
-- **Rendición**: confirmación y victoria automática del rival.
-- **Capturas obligatorias y coronación**: soportadas por la lógica de movimientos del backend.
-- **Previsualización de rutas**: el tablero resalta saltos y capturas numeradas y permite elegir o modificar rutas completas (incluyendo alternativas hacia un mismo destino) antes de confirmar el movimiento.
+## 🖼️ Recorrido visual
 
-## Notas
-- El estado de salas, chats y partidas se mantiene en el backend mientras el proceso está vivo. La sesión HTTP vincula automáticamente al usuario a su sala activa para reanudar tras un refresh.
+| Demo interactiva | Partida |
+|---|---|
+| ![Demo](docs/img/demo.png) | ![Partida](docs/img/partida.png) |
+
+## 🗂️ Estructura del proyecto
+
+```
+Damas8x8/
+├── docker-compose.yml        # app + PostgreSQL
+├── .env.example              # plantilla de configuración
+├── docs/                     # guías y capturas
+├── app/
+│   ├── server.js             # Express, sesiones, Socket.io, salas, Elo, admin
+│   ├── game.js               # motor de reglas + IA (puro, sin dependencias)
+│   ├── db.js                 # pool y migraciones de PostgreSQL
+│   ├── authRules.js          # reglas de usuario/contraseña compartidas
+│   ├── public/
+│   │   ├── landing.html|css|js   # presentación + tutorial + demo vs IA
+│   │   ├── index.html · app.js   # lobby y tablero multijugador (/play)
+│   │   ├── style.css             # temas y estilos del juego
+│   │   ├── admin.html|js         # consola de administración
+│   │   └── audioManager.js · tips.js
+│   ├── assets/sounds/        # efectos de sonido
+│   └── test/                 # pruebas del motor, IA y contraseñas
+└── damas-rs/                 # reescritura experimental en Rust (ver su Makefile)
+```
+
+> 💡 El servidor publica `game.js` en `/engine.js`, así la demo del navegador usa **el mismo motor** que valida las partidas reales.
+
+## 🧪 Pruebas
+
+```bash
+cd app && npm install && npm test
+```
+
+Cubren obligatoriedad de captura, ley de calidad, dama voladora, rutas alternativas, coronación, legalidad de la IA y reglas de contraseña.
+
+## ⚙️ Variables de entorno
+
+| Variable | Obligatoria | Descripción |
+|---|:---:|---|
+| `POSTGRES_PASSWORD` | ✅ | Contraseña de la base de datos |
+| `SESSION_SECRET` | ✅ | Secreto para firmar sesiones (`openssl rand -hex 32`) |
+| `ADMIN_PASSWORD` | — | Habilita `/admin`; vacío = deshabilitada |
+| `APP_PORT` | — | Puerto expuesto (3000 por defecto) |
+| `PUBLIC_BASE_URL` | — | URL pública de la app |
+| `TRUST_PROXY` | — | `true` si hay proxy inverso delante |
+| `ALLOW_REGISTRATION` | — | `false` para cerrar registros |
+| `REGISTRATION_LIMIT_PER_IP` | — | Registros por IP cada 24 h (3) |
+
+## 📄 Licencia
+
+Distribuido bajo la licencia incluida en [LICENSE](LICENSE).

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Damas 8×8 · Multijugador, IA y ranking en tiempo real</title>
+  <meta name="description" content="Damas 8×8 multijugador: lobby en tiempo real, IA de 4 niveles, ranking Elo, chat, observadores, tutorial interactivo y despliegue con un solo comando."/>
+  <meta name="theme-color" content="#0b0e14"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23e0524f'/%3E%3Ccircle cx='50' cy='50' r='28' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='6'/%3E%3C/svg%3E"/>
+  <link rel="stylesheet" href="/landing.css"/>
+</head>
+<body>
+
+<!-- ───────── NAV ───────── -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="logo" aria-label="Damas 8×8">
+      <span class="logo-mark"><i></i><i></i></span>
+      <span>Damas<b>8×8</b></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Secciones">
+      <a href="#caracteristicas">Características</a>
+      <a href="#demo">Demo</a>
+      <a href="#reglas">Reglas</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#instalacion">Instalación</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="/play">Jugar online →</a>
+      <button class="burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ───────── HERO ───────── -->
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span><span>v<span id="appVersion">1.6.0</span> · Open source · Docker-ready</span></span>
+      <h1>Damas clásicas.<br/><span class="grad">Experiencia de plataforma.</span></h1>
+      <p class="lead">
+        Un juego de damas 8×8 completo: lobby multijugador en tiempo real, observadores,
+        chat, ranking Elo y una IA que piensa hasta 11 jugadas por delante.
+        Pruébalo ahora mismo, sin registrarte.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#demo">▶ Probar la demo</a>
+        <a class="btn btn-ghost btn-lg" href="/play">Entrar al lobby</a>
+      </div>
+      <ul class="stats">
+        <li><b>8×8</b><span>tablero oficial</span></li>
+        <li><b>4</b><span>niveles de IA</span></li>
+        <li><b>3</b><span>temas visuales</span></li>
+        <li><b>&lt;1 min</b><span>para desplegar</span></li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="float-chip c1">⚡ Tiempo real</div>
+      <div class="float-chip c2">🧠 IA Extremo</div>
+      <div class="float-chip c3">🏆 Ranking Elo</div>
+      <div class="board-frame hero-board"><div class="board" id="heroBoard" data-theme="technology"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── CARACTERÍSTICAS ───────── -->
+<section class="section" id="caracteristicas">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Capacidades</span>
+      <h2>Todo lo que necesita una plataforma de juego</h2>
+      <p>Cada función está implementada de punta a punta: motor de reglas, servidor, base de datos e interfaz.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature">
+        <div class="ico">🌐</div>
+        <h3>Lobby en tiempo real</h3>
+        <p>Salas con estado (esperando / en juego / finalizada), usuarios conectados y contador de observadores vía Socket.io.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">⚔️</div>
+        <h3>PvP y observadores</h3>
+        <p>Crea una sala, comparte el código y juega. Quien llega después puede mirar la partida en vivo.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">🧠</div>
+        <h3>IA de 4 niveles</h3>
+        <p>Negamax con poda alfa-beta, tabla de transposición Zobrist, búsqueda de quietud y profundización iterativa.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">📜</div>
+        <h3>Reglas completas</h3>
+        <p>Dama voladora, capturas múltiples, ley de cantidad y calidad, coronación, soplar ficha y tablas automáticas.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">🏆</div>
+        <h3>Ranking Elo</h3>
+        <p>Rating persistente con victorias, derrotas y tablas. Clasificación global en un panel lateral.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">💬</div>
+        <h3>Chats separados</h3>
+        <p>Chat global del lobby y chat privado de partida solo para jugadores activos.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">🔁</div>
+        <h3>Reconexión inteligente</h3>
+        <p>¿Recargaste la página? El juego te ofrece reanudar tu partida activa donde la dejaste.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">🛡️</div>
+        <h3>Seguridad y administración</h3>
+        <p>Contraseñas con bcrypt, códigos de recuperación, límites de tasa, Helmet y consola de administración.</p>
+      </article>
+      <article class="feature">
+        <div class="ico">🎨</div>
+        <h3>Pulido de experiencia</h3>
+        <p>Tres temas, animaciones, sonidos, pista de jugada, historial, vista previa de rutas de captura y diseño móvil.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── DEMO ───────── -->
+<section class="section section-alt" id="demo">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Demo interactiva</span>
+      <h2>Aprende y juega, sin crear cuenta</h2>
+      <p>Esta demo usa exactamente el mismo motor de reglas y la misma IA que el servidor.</p>
+    </div>
+
+    <div class="demo-tabs" role="tablist">
+      <button class="demo-tab active" role="tab" data-mode="tutorial" aria-selected="true">🎓 Tutorial guiado <small>6 lecciones</small></button>
+      <button class="demo-tab" role="tab" data-mode="free" aria-selected="false">🤖 Partida vs IA <small>libre</small></button>
+    </div>
+
+    <div class="demo-grid">
+      <div class="demo-stage">
+        <div class="demo-topline">
+          <div class="player-tag you"><i class="pc red"></i><span>Tú · Rojas</span><em id="capYou">0</em></div>
+          <div class="turn-pill" id="turnPill">Tu turno</div>
+          <div class="player-tag cpu"><i class="pc black"></i><span id="cpuLabel">IA · Negras</span><em id="capCpu">0</em></div>
+        </div>
+        <div class="board-frame">
+          <div class="board" id="demoBoard" data-theme="technology"></div>
+          <div class="toast" id="demoToast" role="status" aria-live="polite"></div>
+        </div>
+        <div class="demo-controls">
+          <div class="seg" id="themeSeg" role="group" aria-label="Tema">
+            <button data-theme="technology" class="active">Technology</button>
+            <button data-theme="classic">Classic</button>
+            <button data-theme="wooden">Wooden</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="demo-side">
+        <!-- tutorial -->
+        <div class="panel" id="tutorialPanel">
+          <div class="steps-dots" id="lessonDots"></div>
+          <div class="lesson-kicker" id="lessonKicker">Lección 1 de 6</div>
+          <h3 id="lessonTitle">—</h3>
+          <p id="lessonBody" class="lesson-body"></p>
+          <div class="lesson-goal"><span>🎯 Objetivo</span><b id="lessonGoal"></b></div>
+          <div class="lesson-feedback" id="lessonFeedback" hidden></div>
+          <div class="panel-actions">
+            <button class="btn btn-ghost btn-sm" id="lessonReset">↺ Reiniciar</button>
+            <button class="btn btn-ghost btn-sm" id="lessonPrev">← Anterior</button>
+            <button class="btn btn-primary btn-sm" id="lessonNext" disabled>Siguiente →</button>
+          </div>
+        </div>
+
+        <!-- partida libre -->
+        <div class="panel" id="freePanel" hidden>
+          <h3>Partida contra la IA</h3>
+          <label class="field">Dificultad
+            <div class="seg" id="diffSeg" role="group" aria-label="Dificultad">
+              <button data-diff="easy">Fácil</button>
+              <button data-diff="medium" class="active">Media</button>
+              <button data-diff="hard">Difícil</button>
+              <button data-diff="extreme">Extremo</button>
+            </div>
+          </label>
+          <p class="hint" id="diffHint">Profundidad 5 · con quietud · algo de azar.</p>
+          <div class="panel-actions">
+            <button class="btn btn-primary btn-sm" id="freeNew">Nueva partida</button>
+            <button class="btn btn-ghost btn-sm" id="freeHint">💡 Pista</button>
+            <button class="btn btn-ghost btn-sm" id="freeUndo">↶ Deshacer</button>
+          </div>
+          <div class="status-line" id="freeStatus">Mueves primero con las rojas.</div>
+        </div>
+
+        <div class="panel history-panel">
+          <div class="panel-title">Historial <span id="histCount">0</span></div>
+          <ol class="history" id="history"><li class="empty">Aún no hay movimientos.</li></ol>
+        </div>
+
+        <div class="legend">
+          <span><i class="lg lg-sel"></i>Seleccionada</span>
+          <span><i class="lg lg-target"></i>Destino</span>
+          <span><i class="lg lg-cap"></i>Captura recomendada</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── REGLAS ───────── -->
+<section class="section" id="reglas">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Guía de juego</span>
+      <h2>Las reglas, en 60 segundos</h2>
+      <p>Si ya sabes jugar a las damas, solo cambia un detalle: <b>soplar ficha</b>.</p>
+    </div>
+    <div class="rules-grid">
+      <article class="rule">
+        <div class="mini"><div class="board mini-board" data-mini="move"></div></div>
+        <h3><span class="n">1</span> Movimiento</h3>
+        <p>Los peones avanzan una casilla en diagonal hacia el campo rival, siempre sobre casillas oscuras.</p>
+      </article>
+      <article class="rule">
+        <div class="mini"><div class="board mini-board" data-mini="capture"></div></div>
+        <h3><span class="n">2</span> Captura</h3>
+        <p>Salta sobre una ficha rival adyacente cuando la casilla de detrás está libre. Los peones solo capturan hacia adelante.</p>
+      </article>
+      <article class="rule">
+        <div class="mini"><div class="board mini-board" data-mini="multi"></div></div>
+        <h3><span class="n">3</span> Capturas encadenadas</h3>
+        <p>Si tras saltar puedes seguir capturando, la jugada continúa. Se recomienda la ruta que captura más piezas y, a igualdad, la de mayor calidad (damas).</p>
+      </article>
+      <article class="rule">
+        <div class="mini"><div class="board mini-board" data-mini="king"></div></div>
+        <h3><span class="n">4</span> Dama voladora</h3>
+        <p>Un peón que llega a la última fila se corona. La dama recorre cualquier distancia en diagonal y captura hacia atrás.</p>
+      </article>
+      <article class="rule rule-hot">
+        <div class="mini"><div class="board mini-board" data-mini="blow"></div></div>
+        <h3><span class="n">5</span> Soplar ficha</h3>
+        <p>Las capturas no son obligatorias, pero si omites una, tu rival puede <b>soplar</b> (quitar) la ficha que debía capturar.</p>
+      </article>
+      <article class="rule">
+        <div class="mini draw">
+          <ul>
+            <li>🤝 <b>Tablas</b> por acuerdo</li>
+            <li>♻️ Triple repetición</li>
+            <li>⏱️ 40 jugadas sin captura</li>
+            <li>🏳️ Rendición</li>
+          </ul>
+        </div>
+        <h3><span class="n">6</span> Cómo termina</h3>
+        <p>Ganas al dejar al rival sin fichas o sin movimientos. También hay tablas automáticas para evitar partidas eternas.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── IA ───────── -->
+<section class="section section-alt" id="ia">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">Inteligencia artificial</span>
+      <h2>Un rival para cada nivel</h2>
+      <p class="muted">La IA evalúa material, avance, control del centro y movilidad con tablas de posición (PST).
+      Los niveles altos usan profundización iterativa con límite de tiempo para responder siempre a tiempo.</p>
+      <ul class="check">
+        <li>Negamax + poda alfa-beta</li>
+        <li>Tabla de transposición con hashing Zobrist</li>
+        <li>Búsqueda de quietud para no cortar en medio de capturas</li>
+        <li>Ordenación de jugadas: killer moves + history heuristic</li>
+      </ul>
+    </div>
+    <div class="levels">
+      <div class="level" style="--w:27%"><div class="lv-head"><b>Fácil</b><span>profundidad 3</span></div><div class="bar"><i></i></div><small>Comete errores a propósito. Ideal para aprender.</small></div>
+      <div class="level" style="--w:46%"><div class="lv-head"><b>Media</b><span>profundidad 5</span></div><div class="bar"><i></i></div><small>Con quietud y un poco de azar.</small></div>
+      <div class="level" style="--w:73%"><div class="lv-head"><b>Difícil</b><span>profundidad 8</span></div><div class="bar"><i></i></div><small>Sin azar. Transposición + iterativa.</small></div>
+      <div class="level" style="--w:100%"><div class="lv-head"><b>Extremo</b><span>profundidad 11</span></div><div class="bar"><i></i></div><small>Hasta 1.2 s por jugada. Pensado para retar.</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── ARQUITECTURA ───────── -->
+<section class="section" id="arquitectura">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Arquitectura</span>
+      <h2>Simple de entender, fácil de desplegar</h2>
+      <p>Un único servicio Node.js más PostgreSQL. El motor de reglas es una librería pura reutilizada por cliente y servidor.</p>
+    </div>
+    <div class="arch">
+      <svg viewBox="0 0 960 330" role="img" aria-label="Diagrama de arquitectura: navegador, servidor Node.js con Express y Socket.io, y PostgreSQL">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6f87b8"/></marker>
+        </defs>
+        <g class="a-box a-client">
+          <rect x="20" y="40" width="240" height="250" rx="16"/>
+          <text x="140" y="72" class="a-title">Navegador</text>
+          <rect x="44" y="92" width="192" height="40" rx="10" class="a-chip"/><text x="140" y="117" class="a-t">Landing + tutorial</text>
+          <rect x="44" y="142" width="192" height="40" rx="10" class="a-chip"/><text x="140" y="167" class="a-t">Lobby y tablero</text>
+          <rect x="44" y="192" width="192" height="40" rx="10" class="a-chip"/><text x="140" y="217" class="a-t">Chat · Ranking · Admin</text>
+          <rect x="44" y="242" width="192" height="32" rx="10" class="a-chip hot"/><text x="140" y="263" class="a-t">engine.js (reglas + IA)</text>
+        </g>
+        <g class="a-box a-server">
+          <rect x="360" y="20" width="270" height="290" rx="16"/>
+          <text x="495" y="52" class="a-title">Node.js 22 · Express</text>
+          <rect x="384" y="72" width="222" height="38" rx="10" class="a-chip"/><text x="495" y="96" class="a-t">REST /api · sesiones</text>
+          <rect x="384" y="118" width="222" height="38" rx="10" class="a-chip"/><text x="495" y="142" class="a-t">Socket.io · salas</text>
+          <rect x="384" y="164" width="222" height="38" rx="10" class="a-chip"/><text x="495" y="188" class="a-t">Auth · bcrypt · rate-limit</text>
+          <rect x="384" y="210" width="222" height="38" rx="10" class="a-chip hot"/><text x="495" y="234" class="a-t">game.js · motor + IA</text>
+          <rect x="384" y="256" width="222" height="38" rx="10" class="a-chip"/><text x="495" y="280" class="a-t">Elo · reconexión</text>
+        </g>
+        <g class="a-box a-db">
+          <rect x="730" y="70" width="210" height="190" rx="16"/>
+          <text x="835" y="102" class="a-title">PostgreSQL 16</text>
+          <text x="835" y="140" class="a-t">app_users</text>
+          <text x="835" y="168" class="a-t">ratings</text>
+          <text x="835" y="196" class="a-t">games (JSONB)</text>
+          <text x="835" y="224" class="a-t">user_sessions</text>
+        </g>
+        <path d="M262 120 H358" class="a-line" marker-end="url(#arr)" marker-start="url(#arr)"/>
+        <text x="310" y="108" class="a-label">HTTP</text>
+        <path d="M262 190 H358" class="a-line dashed" marker-end="url(#arr)" marker-start="url(#arr)"/>
+        <text x="310" y="212" class="a-label">WebSocket</text>
+        <path d="M632 165 H728" class="a-line" marker-end="url(#arr)" marker-start="url(#arr)"/>
+        <text x="680" y="153" class="a-label">SQL</text>
+      </svg>
+    </div>
+    <div class="stack">
+      <span>Node.js 22</span><span>Express 4</span><span>Socket.io 4</span><span>PostgreSQL 16</span>
+      <span>bcryptjs</span><span>Zod</span><span>Helmet</span><span>Docker Compose</span><span>Vanilla JS (sin build)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── INSTALACIÓN ───────── -->
+<section class="section section-alt" id="instalacion">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Puesta en marcha</span>
+      <h2>De cero a jugando en 4 pasos</h2>
+      <p>Elige tu camino: Docker (recomendado) o desarrollo local.</p>
+    </div>
+
+    <div class="demo-tabs center" role="tablist">
+      <button class="demo-tab active" data-install="docker" role="tab">🐳 Docker <small>recomendado</small></button>
+      <button class="demo-tab" data-install="local" role="tab">💻 Desarrollo local</button>
+    </div>
+
+    <ol class="install" id="installDocker">
+      <li>
+        <div class="step-n">1</div>
+        <div class="step-body">
+          <h3>Clona el repositorio</h3>
+          <div class="code"><pre>git clone https://github.com/ahenrchsson/Damas8x8.git
+cd Damas8x8</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">2</div>
+        <div class="step-body">
+          <h3>Crea tu archivo <code>.env</code></h3>
+          <div class="code"><pre>cp .env.example .env
+# edita POSTGRES_PASSWORD, SESSION_SECRET y ADMIN_PASSWORD</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+          <p class="hint">Genera un secreto: <code>openssl rand -hex 32</code></p>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">3</div>
+        <div class="step-body">
+          <h3>Levanta todo con un comando</h3>
+          <div class="code"><pre>docker compose up --build -d</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+          <p class="hint">Crea la base de datos y todas las tablas automáticamente.</p>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">4</div>
+        <div class="step-body">
+          <h3>Abre el navegador y juega</h3>
+          <div class="code"><pre>http://localhost:3000        # landing y demo
+http://localhost:3000/play   # lobby multijugador
+http://localhost:3000/admin  # consola de administración</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+    </ol>
+
+    <ol class="install" id="installLocal" hidden>
+      <li>
+        <div class="step-n">1</div>
+        <div class="step-body">
+          <h3>Levanta PostgreSQL</h3>
+          <div class="code"><pre>docker run -d --name damas-pg -p 5432:5432 \
+  -e POSTGRES_DB=damas -e POSTGRES_USER=damas \
+  -e POSTGRES_PASSWORD=damas postgres:16-alpine</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">2</div>
+        <div class="step-body">
+          <h3>Instala dependencias</h3>
+          <div class="code"><pre>cd app
+npm install</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">3</div>
+        <div class="step-body">
+          <h3>Arranca el servidor</h3>
+          <div class="code"><pre>DATABASE_URL=postgres://damas:damas@localhost:5432/damas \
+SESSION_SECRET=dev ADMIN_PASSWORD=admin \
+npm start</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+      <li>
+        <div class="step-n">4</div>
+        <div class="step-body">
+          <h3>Ejecuta las pruebas</h3>
+          <div class="code"><pre>npm test   # motor de reglas, IA y validación de contraseñas</pre><button class="copy" aria-label="Copiar">Copiar</button></div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="cta-card">
+      <div>
+        <h3>¿Listo para la primera partida?</h3>
+        <p>Regístrate en segundos, crea una sala PvP o desafía a la IA.</p>
+      </div>
+      <a class="btn btn-primary btn-lg" href="/play">Entrar al lobby →</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container foot">
+    <div class="logo"><span class="logo-mark"><i></i><i></i></span><span>Damas<b>8×8</b></span></div>
+    <nav>
+      <a href="/play">Jugar</a>
+      <a href="https://github.com/ahenrchsson/Damas8x8" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/ahenrchsson/Damas8x8/tree/main/docs" target="_blank" rel="noopener">Documentación</a>
+      <a href="/admin">Admin</a>
+    </nav>
+    <small>Licencia GPL · Hecho con Node.js, Socket.io y PostgreSQL</small>
+  </div>
+</footer>
+
+<script src="/engine.js"></script>
+<script src="/landing.js"></script>
+</body>
+</html>
