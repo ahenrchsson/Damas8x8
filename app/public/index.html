@@ -3,20 +3,23 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Damas - Lobby PvP</title>
+  <title>Damas 8×8 · Lobby PvP</title>
+  <meta name="theme-color" content="#0f1115"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23e0524f'/%3E%3C/svg%3E"/>
   <link rel="stylesheet" href="/style.css"/>
 </head>
 <body class="theme-technology">
   <div class="topbar">
-    <div class="brand">♟️ Damas Multijugador</div>
+    <a class="brand" href="/" title="Volver a la presentación"><span class="brandMark"><i></i><i></i></span><span>Damas<b>8×8</b></span></a>
     <div class="top-actions">
-      <button id="btnRanking" class="ghost">Ranking Global</button>
+      <button id="btnHelp" class="ghost" type="button">❓ Guía</button>
+      <button id="btnRanking" class="ghost">🏆 Ranking Global</button>
       <div id="meBox" class="me"></div>
       <div class="soundControl">
         <button id="soundToggle" class="ghost" type="button" aria-label="Alternar sonido">🔊</button>
         <input id="soundVolume" type="range" min="0" max="10" step="1" aria-label="Volumen"/>
       </div>
-      <div id="versionBadge" class="versionBadge">v1.6.0</div>
+      <div id="versionBadge" class="versionBadge">v1.7.0</div>
     </div>
   </div>
 
@@ -281,6 +284,20 @@
     </div>
   </div>
 
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modalCard helpCard">
+      <div class="drawerHeader"><h3 id="helpTitle">Guía rápida</h3><button id="btnCloseHelp" class="ghost" type="button">Cerrar</button></div>
+      <ol class="helpList">
+        <li><b>Entra o regístrate</b> y crea una sala PvP, únete con un código o desafía a la IA (4 niveles).</li>
+        <li><b>Mueve</b>: pulsa una ficha y luego su destino. Los peones avanzan en diagonal; la dama vuela.</li>
+        <li><b>Captura</b>: salta sobre fichas rivales. Las cadenas se previsualizan en el panel de movimientos.</li>
+        <li><b>Soplar ficha</b>: si tu rival omite una captura, puedes retirar su ficha.</li>
+        <li><b>Tablas, rendición y pista</b> están en «Controles de partida». Tu Elo se actualiza al terminar.</li>
+      </ol>
+      <div class="row"><a class="helpLink" href="/#demo">🎓 Abrir tutorial interactivo</a><a class="helpLink" href="/#reglas">📜 Ver reglas completas</a></div>
+    </div>
+  </div>
+
   <div id="resumeModal" class="modal hidden">
     <div class="modalCard">
       <h3>Partida activa</h3>
@@ -312,7 +329,7 @@
 
   <div id="buzzToast" class="buzzToast hidden" role="status" aria-live="polite"></div>
 
-  <div id="versionFloating" class="versionFloating">v1.6.0</div>
+  <div id="versionFloating" class="versionFloating">v1.7.0</div>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/tips.js"></script>

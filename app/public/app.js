@@ -1954,3 +1954,16 @@ window.addEventListener("resize", () => {
     refreshLobby();
   }
 })();
+
+
+// ---- Guía rápida (modal de ayuda) ----
+(function () {
+  const modal = document.getElementById("helpModal");
+  if (!modal) return;
+  const open = () => modal.classList.remove("hidden");
+  const close = () => modal.classList.add("hidden");
+  document.getElementById("btnHelp").addEventListener("click", open);
+  document.getElementById("btnCloseHelp").addEventListener("click", close);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();

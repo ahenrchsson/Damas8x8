@@ -408,6 +408,22 @@ async function main() {
   app.get("/admin", (_req, res) => {
     res.sendFile(path.join(__dirname, "public", "admin.html"));
   });
+  // Landing / showcase en "/" y la aplicación (lobby + partidas) en "/play".
+  app.get("/", (_req, res) => {
+    res.sendFile(path.join(__dirname, "public", "landing.html"));
+  });
+  app.get("/play", (_req, res) => {
+    res.sendFile(path.join(__dirname, "public", "index.html"));
+  });
+  // El mismo motor (game.js) que valida las partidas en el servidor se sirve al
+  // navegador como `window.DamasEngine`, para la demo interactiva y el tutorial.
+  const engineBundle =
+    "(function (g) {\nvar module = { exports: {} }; var exports = module.exports;\n" +
+    fs.readFileSync(path.join(__dirname, "game.js"), "utf8") +
+    "\ng.DamasEngine = module.exports;\n})(window);\n";
+  app.get("/engine.js", (_req, res) => {
+    res.type("application/javascript").send(engineBundle);
+  });
   app.use(express.static(path.join(__dirname, "public")));
   app.use("/assets", express.static(path.join(__dirname, "assets")));
 

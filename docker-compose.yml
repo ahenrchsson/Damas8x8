@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: damas
       POSTGRES_USER: damas
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
     volumes:
       - damas_pg:/var/lib/postgresql/data
     healthcheck:
@@ -24,10 +24,10 @@ services:
       DATABASE_URL: postgres://damas:${POSTGRES_PASSWORD}@db:5432/damas
       SESSION_SECRET: ${SESSION_SECRET}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
-      TRUST_PROXY: ${TRUST_PROXY}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     ports:
-      - "${APP_PORT}:3000"
+      - "${APP_PORT:-3000}:3000"
     depends_on:
       db:
         condition: service_healthy
