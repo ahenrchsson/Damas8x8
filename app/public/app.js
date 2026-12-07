@@ -656,6 +656,7 @@ function initSocket() {
     prepareMoveAnimation(prevState, state);
     renderBoard();
     runPendingMoveAnimation();
+    renderLastMoveLine(st);
     renderChat();
     renderMoveHistory(st.moveHistory || []);
     // Half-move clock warning
@@ -1019,30 +1020,86 @@ function positionGhost(ghost, uiCoord, size) {
   ghost.style.top = `${uiCoord.r * size + pad}px`;
 }
 
+const HOP_MS = 300;       // duración de cada salto
+const START_PULSE_MS = 220; // pausa inicial resaltando la ficha que se mueve
+let animRun = 0;
+
+function waitMs(ms) {
+  return new Promise((resolve) => {
+    activeGhostTimer = window.setTimeout(resolve, ms);
+  });
+}
+
+function describeMove(move, pieceValue) {
+  const sep = move.isCapture ? " × " : " → ";
+  const route = (move.path || []).map(squareName).join(sep);
+  const parts = [route];
+  const n = (move.captures || []).length;
+  if (n) parts.push(n === 1 ? "1 captura" : `${n} capturas`);
+  if (move.promotes) parts.push("♛ corona");
+  else if (Math.abs(pieceValue || 0) === 2) parts.push("dama");
+  return parts.join(" · ");
+}
+
+// Reproduce el movimiento sobre el tablero ya renderizado con el estado final:
+// oculta la ficha en su destino, devuelve las capturadas a su casilla y mueve una
+// ficha "fantasma" salto a salto, retirando cada pieza al saltar sobre ella.
 async function animateMoveGhost(move, pieceValue, colorHint) {
   if (!moveAnimationsEnabled || !boardEl || !move?.path || move.path.length < 2) return;
   const rect = boardEl.getBoundingClientRect();
   if (!rect.width) return;
+  const run = ++animRun;
   const size = rect.width / 8;
+
+  const destPiece = getCell(move.pieceTo)?.querySelector(".piece");
+  if (destPiece) destPiece.style.visibility = "hidden";
+
+  const captured = (move.captures || []).map((cap) => {
+    const cell = getCell(cap.coord);
+    if (!cell || cell.querySelector(".piece")) return null;
+    const el = document.createElement("div");
+    el.className = `piece capturedGhost ${cap.color || ""}${cap.pieceType === "king" ? " king" : ""}`;
+    cell.appendChild(el);
+    return el;
+  });
+
   if (activeGhostPiece) activeGhostPiece.remove();
   const ghost = createGhostPiece(pieceValue, colorHint);
+  ghost.classList.add("ghostStart");
+  ghost.style.setProperty("--hop-ms", `${HOP_MS}ms`);
   activeGhostPiece = ghost;
   boardEl.appendChild(ghost);
-  const uiStart = engineToUiCoord(move.path[0]);
-  positionGhost(ghost, uiStart, size);
-  await new Promise((resolve) => window.requestAnimationFrame(resolve));
+  positionGhost(ghost, engineToUiCoord(move.path[0]), size);
+
+  const alive = () => run === animRun && activeGhostPiece === ghost;
+  const dropCaptured = (el) => {
+    if (!el) return;
+    el.classList.add("captured");
+    window.setTimeout(() => el.remove(), 260);
+  };
+
+  await waitMs(START_PULSE_MS);
+  if (!alive()) return;
+  ghost.classList.remove("ghostStart");
+
   for (let i = 1; i < move.path.length; i++) {
-    const ui = engineToUiCoord(move.path[i]);
-    positionGhost(ghost, ui, size);
-    // eslint-disable-next-line no-await-in-loop
-    await new Promise((resolve) => {
-      activeGhostTimer = window.setTimeout(resolve, 190);
-    });
+    positionGhost(ghost, engineToUiCoord(move.path[i]), size);
+    await waitMs(HOP_MS);
+    if (!alive()) return;
+    dropCaptured(captured[i - 1]);
   }
-  activeGhostTimer = window.setTimeout(() => {
-    if (ghost) ghost.remove();
-    if (activeGhostPiece === ghost) activeGhostPiece = null;
-  }, 220);
+  // por si el motor devolvió más capturas que saltos
+  captured.slice(move.path.length - 1).forEach(dropCaptured);
+
+  ghost.remove();
+  if (activeGhostPiece === ghost) activeGhostPiece = null;
+  if (destPiece) {
+    destPiece.style.visibility = "";
+    if (move.promotes) {
+      destPiece.classList.add("kingPop");
+      window.setTimeout(() => destPiece.classList.remove("kingPop"), 700);
+    }
+  }
 }
 
 function prepareMoveAnimation(prevState, nextState) {
@@ -1065,9 +1122,24 @@ function runPendingMoveAnimation() {
   const { move, color, pieceValue } = pendingMoveAnimation;
   pendingMoveAnimation = null;
   clearMoveAnimationEffects();
-  highlightMoveEndpoints(move);
-  showMoveTrail(move.path);
+  const total = START_PULSE_MS + (move.path.length - 1) * HOP_MS;
+  highlightMoveEndpoints(move, total + 1400);
+  showMoveTrail(move.path, total + 900);
   animateMoveGhost(move, pieceValue, color);
+}
+
+// Línea fija bajo el tablero con la descripción del último movimiento.
+function renderLastMoveLine(st) {
+  const line = document.getElementById("lastMoveLine");
+  if (!line) return;
+  const lm = st?.lastMove;
+  if (!lm?.move) { line.textContent = ""; line.className = "lastMoveLine"; return; }
+  const myColor = getMyColor();
+  const mine = myColor && lm.color === myColor;
+  const who = mine ? "Tú" : (st.players?.[lm.color]?.username || (lm.color === "red" ? "Rojo" : "Negro"));
+  const pieceValue = st.board?.[lm.move.pieceTo.r]?.[lm.move.pieceTo.c] ?? null;
+  line.className = `lastMoveLine ${mine ? "mine" : "opp"}`;
+  line.innerHTML = `<span class="lmWho">${escapeHtml(who)}</span> ${escapeHtml(describeMove(lm.move, pieceValue))}`;
 }
 function handleStateSounds(prevState, nextState) {
   const audio = getAudioManager();
@@ -1386,8 +1458,8 @@ function renderBoard() {
       cell.className = "cell " + (((uiR + uiC) % 2 === 1) ? "dark" : "light");
       cell.dataset.r = r;
       cell.dataset.c = c;
-      if (uiC === 0) cell.dataset.rank = String(8 - r);
-      if (uiR === 7) cell.dataset.file = "abcdefgh"[c];
+      if (uiC === 0) cell.dataset.rank = String(8 - uiR);
+      if (uiR === 7) cell.dataset.file = files[uiC];
 
       const v = state.board[r][c];
       if (v !== 0) {

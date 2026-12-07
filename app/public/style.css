@@ -250,7 +250,7 @@ button.danger { background: #e04f5f; }
 .trailOverlay { position:absolute; inset:0; z-index: 1; pointer-events:none; }
 .trailLine { fill: none; stroke: var(--trail-line); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
 .trailLine.moveTrailLine { stroke: var(--trail-line-opponent); stroke-dasharray: 4 6; }
-.ghostPiece { position:absolute; z-index: 3; pointer-events:none; opacity: 0.95; transition: top 180ms ease, left 180ms ease; }
+.ghostPiece { position:absolute; z-index: 4; pointer-events:none; opacity: 1; transition: top var(--hop-ms, 300ms) cubic-bezier(.45,0,.2,1), left var(--hop-ms, 300ms) cubic-bezier(.45,0,.2,1); box-shadow: 0 0 0 3px rgba(255,214,102,.95), 0 0 20px rgba(255,214,102,.7), var(--piece-shadow); }
 
 .infoLine { margin: 6px 0; opacity: .9; }
 .players { display:flex; flex-direction: column; gap: 6px; margin: 8px 0; }
@@ -612,3 +612,16 @@ body.inRoom #lowerPanel { background: linear-gradient(180deg, var(--surface), va
 body.theme-classic .cell.dark::before, body.theme-wooden .cell.dark::before { color: #f2e6d2; }
 body.theme-classic .cell.light::before, body.theme-wooden .cell.light::before { color: #5b3d22; }
 #turnTxt.myTurn { background: rgba(0,209,160,.16); border-color: rgba(0,209,160,.55); color: #aef7e1; }
+
+/* ---------- Animación del movimiento rival ---------- */
+.ghostPiece.ghostStart { animation: ghostPulse .22s ease; }
+.capturedGhost { transition: transform .24s ease, opacity .24s ease; }
+.capturedGhost.captured { transform: scale(.15) rotate(50deg); opacity: 0; }
+.piece.kingPop { animation: kingPop .6s ease; }
+.trailLine { stroke-width: 3.4; filter: drop-shadow(0 0 3px rgba(255,214,102,.7)); }
+.lastMoveLine { min-height: 22px; margin: 2px auto 0; font-size: 13px; font-weight: 600; opacity: .95; }
+.lastMoveLine:empty { display: none; }
+.lastMoveLine .lmWho { display: inline-block; padding: 1px 9px; margin-right: 6px; border-radius: 999px; font-weight: 800; font-size: 12px; background: rgba(255,214,102,.16); color: #ffe39a; }
+.lastMoveLine.mine .lmWho { background: rgba(79,140,255,.18); color: #b9ceff; }
+@keyframes ghostPulse { 0% { transform: scale(1); } 50% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes kingPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); filter: brightness(1.5); } 100% { transform: scale(1); } }
