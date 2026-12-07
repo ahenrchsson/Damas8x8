@@ -610,7 +610,9 @@ function initSocket() {
       switchTab("matchPanel", { keepCollapsed: true });
     }
     roomCode.textContent = st.code;
-    turnTxt.textContent = `Turno: ${st.turn}`;
+    const colorName = (col) => (col === "red" ? "Rojas 🔴" : "Negras ⚫");
+    turnTxt.textContent = myColor && myColor === st.turn && !st.over ? `Tu turno · ${colorName(st.turn)}` : `Turno: ${colorName(st.turn)}`;
+    turnTxt.classList.toggle("myTurn", !!(myColor && myColor === st.turn && !st.over));
     forcedTxt.textContent = st.forced ? "Capturas recomendadas visibles (opcionales)" : "Movimiento libre";
     const blowTargets = normalizeBlowablePieces(st.pendingBlow?.blowablePieces);
     if (!st.pendingBlow) awaitingBlowSelection = false;
@@ -637,7 +639,7 @@ function initSocket() {
       pendingMsg = `Captura omitida por ${offenderName}`;
     }
     pendingTxt.textContent = pendingMsg;
-    rolePill.textContent = currentRole === "player" ? `Jugando (${myColor || ""})` : "Observando";
+    rolePill.textContent = currentRole === "player" ? `Jugando con ${myColor === "red" ? "rojas" : "negras"}` : "Observando";
     playerRed.textContent = `🔴 Rojo: ${st.players.red ? st.players.red.username : "—"}`;
     playerBlack.textContent = `⚫ Negro: ${st.players.black ? st.players.black.username : "—"}`;
     const aiInfo = st.mode === "ai" && st.difficulty ? ` • IA ${st.difficulty}` : "";
@@ -772,14 +774,20 @@ function initSocket() {
   });
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
 function renderLobby() {
   roomsTableBody.innerHTML = "";
   lobbyRooms.forEach((room) => {
     const tr = document.createElement("tr");
-    const players = room.players.filter(Boolean).join(" vs ") || "—";
+    const players = room.players.filter(Boolean).map(escapeHtml).join(" vs ") || "—";
+    const statusMap = { waiting: ["Esperando", "waiting"], in_game: ["En juego", "playing"], finished: ["Finalizada", "done"] };
+    const [statusText, statusCls] = statusMap[room.status] || [room.status, "done"];
     tr.innerHTML = `
-      <td>${room.name} (${room.code})</td>
-      <td>${room.status}</td>
+      <td><b>${escapeHtml(room.name)}</b> <span class="roomCode">${escapeHtml(room.code)}</span></td>
+      <td><span class="statusPill ${statusCls}">${statusText}</span></td>
       <td>${players}</td>
       <td>${room.observers}</td>
       <td class="actions"></td>
@@ -800,6 +808,12 @@ function renderLobby() {
     act.appendChild(watchBtn);
     roomsTableBody.appendChild(tr);
   });
+  if (!lobbyRooms.length) {
+    const tr = document.createElement("tr");
+    tr.className = "emptyRow";
+    tr.innerHTML = '<td colspan="5">No hay salas abiertas. ¡Crea la primera con «Crear sala PvP»!</td>';
+    roomsTableBody.appendChild(tr);
+  }
   lobbyStatus.textContent = `Salas: ${lobbyRooms.length}`;
 }
 
@@ -1372,6 +1386,8 @@ function renderBoard() {
       cell.className = "cell " + (((uiR + uiC) % 2 === 1) ? "dark" : "light");
       cell.dataset.r = r;
       cell.dataset.c = c;
+      if (uiC === 0) cell.dataset.rank = String(8 - r);
+      if (uiR === 7) cell.dataset.file = "abcdefgh"[c];
 
       const v = state.board[r][c];
       if (v !== 0) {
@@ -1493,6 +1509,7 @@ function clearRoomState() {
   boardEl.innerHTML = "";
   roomCode.textContent = "—";
   turnTxt.textContent = "Turno: —";
+  turnTxt.classList.remove("myTurn");
   forcedTxt.textContent = "Capturas recomendadas: —";
   pendingTxt.textContent = "";
   playerRed.textContent = "🔴 Rojo: —";
@@ -1900,9 +1917,11 @@ async function refreshLeaderboard() {
   lbTableBody.innerHTML = "";
   lb.forEach((u, i) => {
     const tr = document.createElement("tr");
+    const medal = ["🥇", "🥈", "🥉"][i] || i + 1;
+    if (me && u.username === me.username) tr.className = "meRow";
     tr.innerHTML = `
-      <td>${i + 1}</td>
-      <td>${u.username}</td>
+      <td>${medal}</td>
+      <td>${escapeHtml(u.username)}</td>
       <td>${u.rating}</td>
       <td>${u.wins}</td>
       <td>${u.losses}</td>
@@ -1966,4 +1985,43 @@ window.addEventListener("resize", () => {
   document.getElementById("btnCloseHelp").addEventListener("click", close);
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+
+
+// ---- Cabecera del lobby: saludo, estadísticas y Top 5 ----
+(function () {
+  const $id = (id) => document.getElementById(id);
+  const heroName = $id("heroName");
+  if (!heroName) return;
+  let busy = false;
+
+  async function fill() {
+    if (busy) return;
+    busy = true;
+    try {
+      const meRes = await fetch("/api/me", { credentials: "same-origin" }).then((r) => r.json());
+      const u = meRes && meRes.user;
+      if (u) {
+        heroName.textContent = u.username;
+        $id("statElo").textContent = u.rating;
+        $id("statWins").textContent = u.wins ?? 0;
+        $id("statLosses").textContent = u.losses ?? 0;
+        $id("statDraws").textContent = u.draws ?? 0;
+        $id("statGames").textContent = u.games ?? 0;
+      }
+      const lb = await fetch("/api/leaderboard", { credentials: "same-origin" }).then((r) => r.json());
+      const list = $id("topList");
+      const rows = (lb.leaderboard || []).slice(0, 5);
+      list.innerHTML = rows.length
+        ? rows.map((r, i) => `<li class="${u && r.username === u.username ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || i + 1}</span><span class="nm">${escapeHtml(r.username)}</span><b>${r.rating}</b></li>`).join("")
+        : '<li class="empty">Aún no hay partidas puntuadas.</li>';
+    } catch (_) { /* sin red: se conserva lo mostrado */ }
+    busy = false;
+  }
+
+  // meBox cambia al iniciar sesión y tras cada partida (refreshMe)
+  new MutationObserver(fill).observe(document.getElementById("meBox"), { childList: true, characterData: true, subtree: true });
+  setInterval(() => { if (!document.body.classList.contains("inRoom") && !document.hidden) fill(); }, 30000);
+  const rk = $id("btnHeroRanking");
+  if (rk) rk.addEventListener("click", () => document.getElementById("btnRanking").click());
 })();

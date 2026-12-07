@@ -336,7 +336,15 @@ async function main() {
   app.get("/api/me", async (req, res) => {
     if (!req.session.userId) return res.json({ user: null });
     const r = await getRating(pool, req.session.userId);
-    return res.json({ user: { id: req.session.userId, username: req.session.username, rating: r?.rating ?? 1200 } });
+    return res.json({ user: {
+      id: req.session.userId,
+      username: req.session.username,
+      rating: r?.rating ?? 1200,
+      wins: r?.wins ?? 0,
+      losses: r?.losses ?? 0,
+      draws: r?.draws ?? 0,
+      games: r?.games ?? 0
+    } });
   });
 
   // ---------- Leaderboard ----------
