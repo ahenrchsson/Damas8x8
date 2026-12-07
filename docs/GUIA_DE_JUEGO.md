@@ -38,6 +38,7 @@
 
 | Zona | Para qué sirve |
 |---|---|
+| **Lobby** | Tu Elo y estadísticas, Top 5, crear sala PvP, jugar vs IA, unirse por código, salas abiertas, usuarios conectados y chat global |
 | **Controles de partida** | Sala, jugadores, tema visual, animaciones, tablas, rendirse, **pista**, soplar, salir |
 | **Tablero** | Resaltados: ficha movible (azul), captura recomendada (dorado), destino (verde), último movimiento |
 | **Panel de movimientos** | Rutas completas de captura numeradas; elige, modifica o cancela antes de **Confirmar** |

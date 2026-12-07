@@ -24,67 +24,95 @@
   </div>
 
   <div class="wrap">
-    <div class="card" id="authCard">
-      <h2>Entrar / Registrarse</h2>
-      <div class="authRules">
-        <div class="authRuleBlock">
-          <div class="authRuleTitle">Usuario</div>
-          <ul>
-            <li>3–20 caracteres.</li>
-            <li>Letras, números, guion bajo (_) y guion medio (-).</li>
-            <li>Sin espacios.</li>
-          </ul>
-        </div>
-        <div class="authRuleBlock">
-          <div class="authRuleTitle">Contraseña</div>
-          <ul>
-            <li>Mínimo 8 caracteres.</li>
-            <li>1 mayúscula.</li>
-            <li>1 minúscula.</li>
-            <li>1 número.</li>
-          </ul>
-        </div>
-        <div class="authExamples">
-          <span><strong>Ejemplos:</strong> Usuario: usuario_ejemplo • Contraseña: Andres0424</span>
-        </div>
-      </div>
-      <div class="hint" id="registrationStatus"></div>
-      <div class="row">
+    <div class="card authCard" id="authCard">
+      <aside class="authPitch">
+        <div class="authPitchBrand"><span class="brandMark"><i></i><i></i></span><span>Damas<b>8×8</b></span></div>
+        <h2>Juega damas online.<br/><span class="gradText">Sube en el ranking.</span></h2>
+        <ul class="authPerks">
+          <li><span>⚡</span><div><b>Tiempo real</b><small>Salas PvP, observadores y chat en vivo.</small></div></li>
+          <li><span>🧠</span><div><b>IA de 4 niveles</b><small>De principiante a profundidad 11.</small></div></li>
+          <li><span>🏆</span><div><b>Ranking Elo</b><small>Tu rating sube con cada victoria.</small></div></li>
+        </ul>
+        <a class="authDemo" href="/#demo">▶ Probar la demo sin cuenta</a>
+      </aside>
+      <section class="authForm">
+        <h2>Entrar / Registrarse</h2>
+        <div class="authSub">Crea tu cuenta en segundos o inicia sesión.</div>
+        <div class="hint" id="registrationStatus"></div>
+        <label class="fieldLabel" for="username">Usuario</label>
         <input id="username" placeholder="usuario (a-zA-Z0-9_-)" autocomplete="username"/>
+        <label class="fieldLabel" for="password">Contraseña</label>
         <input id="password" placeholder="contraseña" type="password" autocomplete="current-password"/>
-      </div>
-      <div class="row authActions">
-        <button id="btnLogin">Login</button>
-        <button id="btnRegister">Registro</button>
-        <button id="btnShowRecovery" class="ghost" type="button">Olvidé mi contraseña</button>
-      </div>
-      <div id="recoveryPanel" class="authRecovery hidden">
-        <div class="authRuleTitle">Recuperar contraseña</div>
-        <div class="row">
-          <input id="recoveryUsername" placeholder="usuario" autocomplete="username"/>
-          <input id="recoveryCode" placeholder="código de recuperación" autocomplete="one-time-code"/>
+        <details class="authRules">
+          <summary>Requisitos de usuario y contraseña</summary>
+          <div class="authRuleBlock">
+            <div class="authRuleTitle">Usuario</div>
+            <ul>
+              <li>3–20 caracteres.</li>
+              <li>Letras, números, guion bajo (_) y guion medio (-).</li>
+              <li>Sin espacios.</li>
+            </ul>
+          </div>
+          <div class="authRuleBlock">
+            <div class="authRuleTitle">Contraseña</div>
+            <ul>
+              <li>Mínimo 8 caracteres.</li>
+              <li>1 mayúscula, 1 minúscula y 1 número.</li>
+            </ul>
+          </div>
+          <div class="authExamples"><strong>Ejemplo:</strong> usuario_ejemplo · Andres0424</div>
+        </details>
+        <div class="row authActions">
+          <button id="btnLogin">Iniciar sesión</button>
+          <button id="btnRegister" class="secondary">Crear cuenta</button>
         </div>
-        <div class="row">
-          <input id="recoveryPassword" placeholder="nueva contraseña" type="password" autocomplete="new-password"/>
-          <input id="recoveryPasswordConfirm" placeholder="confirmar contraseña" type="password" autocomplete="new-password"/>
+        <button id="btnShowRecovery" class="linkBtn" type="button">¿Olvidaste tu contraseña?</button>
+        <div id="recoveryPanel" class="authRecovery hidden">
+          <div class="authRuleTitle">Recuperar contraseña</div>
+          <div class="row">
+            <input id="recoveryUsername" placeholder="usuario" autocomplete="username"/>
+            <input id="recoveryCode" placeholder="código de recuperación" autocomplete="one-time-code"/>
+          </div>
+          <div class="row">
+            <input id="recoveryPassword" placeholder="nueva contraseña" type="password" autocomplete="new-password"/>
+            <input id="recoveryPasswordConfirm" placeholder="confirmar contraseña" type="password" autocomplete="new-password"/>
+          </div>
+          <div class="row">
+            <button id="btnRecover">Actualizar contraseña</button>
+            <button id="btnCancelRecovery" class="ghost" type="button">Cancelar</button>
+          </div>
         </div>
-        <div class="row">
-          <button id="btnRecover">Actualizar contraseña</button>
-          <button id="btnCancelRecovery" class="ghost" type="button">Cancelar</button>
+        <div id="recoveryNotice" class="notice hidden">
+          <div class="noticeTitle" id="recoveryNoticeTitle"></div>
+          <div class="noticeRow">
+            <input id="recoveryNoticeCode" readonly aria-label="Código de recuperación"/>
+            <button id="btnCopyRecovery" class="ghost" type="button">Copiar</button>
+          </div>
+          <div id="recoveryCopyStatus" class="hint"></div>
         </div>
-      </div>
-      <div id="recoveryNotice" class="notice hidden">
-        <div class="noticeTitle" id="recoveryNoticeTitle"></div>
-        <div class="noticeRow">
-          <input id="recoveryNoticeCode" readonly aria-label="Código de recuperación"/>
-          <button id="btnCopyRecovery" class="ghost" type="button">Copiar</button>
-        </div>
-        <div id="recoveryCopyStatus" class="hint"></div>
-      </div>
-      <div class="hint" id="authMsg"></div>
+        <div class="hint" id="authMsg"></div>
+      </section>
     </div>
 
     <div id="mainApp" class="hidden">
+      <section id="lobbyHero" class="lobbyHero" aria-label="Resumen del jugador">
+        <div class="heroGreeting">
+          <span class="heroKicker">Lobby</span>
+          <h1>¡Hola, <span id="heroName">jugador</span>!</h1>
+          <p>Elige cómo quieres jugar hoy: reta a otra persona, practica contra la IA o únete con un código.</p>
+          <div class="heroStats">
+            <div class="stat primary"><b id="statElo">—</b><span>Elo</span></div>
+            <div class="stat"><b id="statWins">0</b><span>Victorias</span></div>
+            <div class="stat"><b id="statLosses">0</b><span>Derrotas</span></div>
+            <div class="stat"><b id="statDraws">0</b><span>Tablas</span></div>
+            <div class="stat"><b id="statGames">0</b><span>Partidas</span></div>
+          </div>
+        </div>
+        <div class="heroTop">
+          <div class="heroTopHead"><b>🏆 Top 5</b><button id="btnHeroRanking" class="linkBtn" type="button">Ver ranking completo</button></div>
+          <ol id="topList" class="topList"><li class="empty">Cargando…</li></ol>
+        </div>
+      </section>
       <div class="gameLayout">
         <div class="gameGrid">
           <div class="card controlsCard">
@@ -207,10 +235,54 @@
               </div>
             </div>
             <div class="tabPanel" id="lobbyPanel">
-              <div class="cardHeader">
-                <h3>Salas</h3>
+              <div class="lobbyActions">
+                <div class="actionCard">
+                  <div class="actionIcon">⚔️</div>
+                  <h4>Partida PvP</h4>
+                  <p>Crea una sala y comparte el código con tu rival.</p>
+                  <input id="roomName" placeholder="Nombre opcional de sala"/>
+                  <button id="btnNewPvP" disabled>Crear sala PvP</button>
+                </div>
+                <div class="actionCard accent">
+                  <div class="actionIcon">🤖</div>
+                  <h4>Contra la IA</h4>
+                  <p>Practica a tu ritmo con 4 niveles de dificultad.</p>
+                  <select id="aiDifficulty" aria-label="Dificultad de la IA">
+                    <option value="easy">Fácil</option>
+                    <option value="medium">Media</option>
+                    <option value="hard">Difícil</option>
+                    <option value="extreme">Extremo</option>
+                  </select>
+                  <button id="btnNewAI" disabled>Jugar vs IA</button>
+                </div>
+                <div class="actionCard">
+                  <div class="actionIcon">🔑</div>
+                  <h4>Unirse con código</h4>
+                  <p>¿Te invitaron? Pega el código de la sala.</p>
+                  <input id="joinCode" placeholder="Código (ej: ABC123)" maxlength="12"/>
+                  <button id="btnJoin" disabled>Unirse</button>
+                </div>
+              </div>
+
+              <div class="cardHeader sectionHead">
+                <h3>Salas abiertas</h3>
                 <span id="lobbyStatus" class="pill">Tiempo real</span>
               </div>
+              <div class="tableWrap">
+                <table class="tbl" id="roomsTable">
+                  <thead>
+                    <tr>
+                      <th>Sala</th>
+                      <th>Estado</th>
+                      <th>Jugadores</th>
+                      <th>Obs</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+
               <div class="card presenceCard">
                 <div class="cardHeader">
                   <h3>Usuarios conectados</h3>
@@ -229,37 +301,7 @@
                   </table>
                 </div>
               </div>
-              <div class="row wrapRow">
-                <input id="roomName" placeholder="Nombre opcional de sala"/>
-                <button id="btnNewPvP" disabled>Crear sala PvP</button>
-                <select id="aiDifficulty">
-                  <option value="easy">Fácil</option>
-                  <option value="medium">Media</option>
-                  <option value="hard">Difícil</option>
-                  <option value="extreme">Extremo</option>
-                </select>
-                <button id="btnNewAI" class="ghost" disabled>Vs IA</button>
-              </div>
-              <div class="row wrapRow">
-                <input id="joinCode" placeholder="Código sala (ej: ABC123)" />
-                <button id="btnJoin" disabled>Unirse</button>
-              </div>
-              <div class="tableWrap">
-                <table class="tbl" id="roomsTable">
-                  <thead>
-                    <tr>
-                      <th>Sala</th>
-                      <th>Estado</th>
-                      <th>Jugadores</th>
-                      <th>Obs</th>
-                      <th>Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
             </div>
-          </div>
         </div>
       </div>
     </div>

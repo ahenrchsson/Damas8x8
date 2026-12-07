@@ -18,7 +18,7 @@
 | `POST /api/auth/recover` | — | Nueva contraseña con código de recuperación |
 | `POST /api/auth/logout` | ✅ | Cierra sesión |
 | `GET /api/auth/config` | — | Estado del registro y reglas |
-| `GET /api/me` | — | Sesión actual y Elo |
+| `GET /api/me` | — | Sesión actual: `username`, `rating`, `wins`, `losses`, `draws`, `games` |
 | `GET /api/leaderboard` | — | Top 50 por Elo |
 | `GET /api/version` | — | `{ "version": "vX.Y.Z" }` |
 | `POST /api/resume/cancel` | ✅ | Descarta la reanudación pendiente |

@@ -60,9 +60,27 @@ docker compose up --build -d    # crea BD y tablas automáticamente
 
 ## 🖼️ Recorrido visual
 
-| Demo interactiva | Partida |
-|---|---|
-| ![Demo](docs/img/demo.png) | ![Partida](docs/img/partida.png) |
+Todas las capturas se generan desde la propia aplicación (v1.7.0).
+
+**1 · Presentación y demo interactiva** — `/`
+
+![Demo interactiva](docs/img/demo.png)
+
+**2 · Acceso** — `/play`
+
+![Acceso](docs/img/play-login.png)
+
+**3 · Lobby**: tu perfil y Elo, Top 5, creación de sala PvP / partida vs IA / unirse por código, salas abiertas, usuarios conectados y chat global.
+
+![Lobby](docs/img/play-lobby.png)
+
+**4 · Partida**: controles, tablero con coordenadas, panel de rutas de captura, historial y chats.
+
+![Partida](docs/img/play-partida.png)
+
+**5 · Ranking global**
+
+![Ranking](docs/img/play-ranking.png)
 
 ## 🗂️ Estructura del proyecto
 
